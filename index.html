@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>bb-chat-sim · 실시간 상담 목업 (대만 랜딩)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-title">실시간 상담 목업 <span class="bar-sub">대만 랜딩 · 0단계 · 데이터는 전부 가짜</span></div>
+
+  <label class="ctl">운영시간
+    <button type="button" id="hoursBtn" class="switch" role="switch" aria-checked="true"><span></span></button>
+    <span id="hoursTxt" class="ctl-val">ON</span>
+  </label>
+
+  <label class="ctl">AI 답변
+    <select id="aiMode">
+      <option value="script">스크립트(정해 둔 답변)</option>
+      <option value="llm">맥 로컬 AI 실제 호출</option>
+    </select>
+    <span id="llmDot" class="dot" title="로컬 AI 상태"></span>
+  </label>
+
+  <label class="ctl">시술 코드 ?t=
+    <input id="tcode" type="text" maxlength="40" placeholder="예: rejuran" spellcheck="false" autocomplete="off">
+  </label>
+
+  <div class="ctl scen">시나리오
+    <button type="button" data-scen="S1" title="운영시간 신규">S1</button>
+    <button type="button" data-scen="S2" title="운영시간 밖 신규">S2</button>
+    <button type="button" data-scen="S3" title="금지선 질문">S3</button>
+    <button type="button" data-scen="S4" title="연락처 건너뛰기">S4</button>
+    <button type="button" data-scen="S5" title="창 닫고 재방문">S5</button>
+  </div>
+
+  <label class="ctl"><input type="checkbox" id="gloss" checked> 한국어 뜻</label>
+  <button type="button" id="resetBtn" class="btn-ghost">대화 초기화</button>
+</header>
+
+<div id="scenBanner" class="scen-banner" hidden></div>
+
+<main class="stage">
+
+  <section class="phone-col">
+    <div class="ad-url" id="adUrl"></div>
+    <div class="phone" id="phone">
+      <div class="screen" id="screen">
+        <img class="landing" src="assets/landing-tw-390.png" alt="대만 랜딩 첫 화면(정적 사본)">
+        <button type="button" id="bubble" class="bubble">
+          <span class="bubble-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5L5 21.5l4-2c1 .3 2 .4 3 .4 5.5 0 10-3.8 10-8.4S17.5 3 12 3z"/></svg>
+          </span>
+          <span id="bubbleTxt"></span>
+          <span class="bubble-dot" id="bubbleDot" aria-hidden="true"></span>
+        </button>
+
+        <div class="sheet-dim" id="sheetDim" hidden></div>
+        <section class="sheet" id="sheet" aria-hidden="true">
+          <header class="sheet-head">
+            <span class="avatar" aria-hidden="true">BB</span>
+            <div class="sheet-head-txt">
+              <strong id="sheetTitle"></strong>
+              <span id="sheetStatus"></span>
+            </div>
+            <button type="button" id="sheetClose" class="sheet-close" aria-label="닫기">×</button>
+          </header>
+          <div class="msgs" id="custMsgs"></div>
+          <form class="composer" id="custForm" autocomplete="off">
+            <button type="button" id="photoBtn" class="icon-btn" title="사진 보내기(가짜)">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+            </button>
+            <input id="custInput" type="text" maxlength="500">
+            <button type="submit" id="custSend" class="send-btn"></button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="console">
+    <aside class="c-list">
+      <h2>대화 목록</h2>
+      <div id="convList"></div>
+      <p class="c-hint">실제로는 Chatwoot 대시보드가 이 자리입니다.</p>
+    </aside>
+
+    <div class="c-thread">
+      <header class="c-head">
+        <strong id="cTitle">대화 없음</strong>
+        <span id="cStatus" class="pill"></span>
+        <span id="cFallback" class="pill pill-warn" hidden>Gemini 예비 전환</span>
+      </header>
+      <div class="msgs c-msgs" id="agentMsgs"></div>
+      <div class="canned" id="canned"></div>
+      <form class="c-composer" id="agentForm" autocomplete="off">
+        <textarea id="agentInput" rows="2" placeholder="상담원 답장 입력 (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
+        <div class="c-actions">
+          <button type="button" id="reaskBtn" class="btn-ghost">연락처 다시 요청</button>
+          <button type="button" id="noteBtn" class="btn-ghost">비공개 노트로 저장</button>
+          <button type="submit" class="btn-primary">답장 보내기</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="c-side">
+      <h2>대화 정보</h2>
+      <dl id="info"></dl>
+      <h2>라벨</h2>
+      <div id="labels" class="labels"></div>
+      <div class="label-toggles" id="labelToggles"></div>
+      <h2>비공개 노트</h2>
+      <div id="notes" class="notes"></div>
+      <h2>측정 이벤트</h2>
+      <ol id="events" class="events"></ol>
+    </aside>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

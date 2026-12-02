@@ -1,0 +1,10 @@
+{
+  "_note": "샘플 목록입니다. 실제 시술 코드표가 정해지면 이 파일만 바꾸면 됩니다. code 는 광고 주소의 ?t= 값과 같아야 합니다(영문·숫자·하이픈, 32자까지 — 랜딩과 같은 규칙).",
+  "items": [
+    { "code": "ulthera", "tw": "音波拉提 Ulthera", "ko": "울쎄라" },
+    { "code": "thermage", "tw": "鳳凰電波 Thermage", "ko": "써마지" },
+    { "code": "rejuran", "tw": "麗珠蘭 Rejuran", "ko": "리쥬란" },
+    { "code": "botox", "tw": "肉毒桿菌", "ko": "보톡스" },
+    { "code": "filler", "tw": "玻尿酸填充", "ko": "필러" }
+  ]
+}
