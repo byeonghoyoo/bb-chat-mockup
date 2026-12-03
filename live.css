@@ -1,0 +1,199 @@
+/* 即時諮詢 데모 — 말풍선(런처)과 환영 패널.
+   색은 대만 랜딩에서 가져왔다: 핑크 폼(#ff4f93 계열), 와인 버튼(#3a1f25), 크림 배경(#fdf0ea).
+   하단 폼은 캡처 이미지이고, 폼 윗변은 이미지 높이의 71.7% 지점이다(1210 / 1688). */
+:root {
+  --pink: #ff4f93;
+  --pink-soft: #ff8fb8;
+  --wine: #3a1f25;
+  --cream: #fdf0ea;
+  --ink: #3a1f25;
+  --muted: #8a6a72;
+  --line: #f3d9de;
+  --mint: #2fbf8f;
+  --form-top: 28.3%;
+}
+html, body { margin: 0; background: #2a1a22; }
+body { font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* ── 보는 사람용 안내(보고용) ─────────────────────────── */
+.stage { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.guide {
+  width: 100%; max-width: 390px; box-sizing: border-box; padding: 18px 16px 16px;
+  color: #f6e7ec; font: 14px/1.6 "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+}
+.g-tag { display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 999px; background: #ff4f93; color: #fff; font-size: 12px; font-weight: 700; }
+.guide h1 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; color: #fff; }
+.g-lead { margin: 0 0 14px; color: #e3cbd3; }
+.g-steps { margin: 0 0 14px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 8px; }
+.g-steps li { counter-increment: s; position: relative; padding: 10px 12px 10px 44px; border-radius: 12px; background: #3a2530; }
+.g-steps li::before {
+  content: counter(s); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%;
+  background: #ff4f93; color: #fff; font-weight: 700; font-size: 13px; line-height: 22px; text-align: center;
+}
+.g-steps b { display: block; color: #fff; }
+.g-facts { margin: 0 0 12px; display: grid; gap: 6px; font-size: 13px; }
+.g-facts div { display: grid; grid-template-columns: 84px 1fr; gap: 8px; }
+.g-facts dt { color: #8ff0d2; font-weight: 700; }
+.g-facts dd { margin: 0; color: #e3cbd3; }
+.g-links { margin: 0; }
+.g-links a { color: #ffd166; font-weight: 700; }
+.g-cost { margin: 4px 0 14px; padding: 14px; border-radius: 14px; background: #3a2530; font-size: 13px; }
+.g-cost h2 { margin: 0 0 6px; font-size: 16px; color: #fff; }
+.g-cost p { margin: 0 0 10px; color: #e3cbd3; }
+.g-cost table { width: 100%; border-collapse: collapse; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+.g-cost th, .g-cost td { padding: 7px 6px; text-align: left; border-bottom: 1px solid #54394a; vertical-align: top; }
+.g-cost th { color: #8ff0d2; font-weight: 700; font-size: 12px; }
+.g-cost td:nth-child(2) { color: #ffd166; font-weight: 700; white-space: nowrap; }
+.g-cost .g-eg { padding: 8px 10px; border-radius: 10px; background: #2a1a22; color: #fff; }
+.g-cost .g-eg b { display: block; color: #ffd166; font-size: 12px; }
+.g-cost ul { margin: 0; padding-left: 18px; color: #cdb3bc; display: grid; gap: 4px; }
+@media (min-width: 900px) {
+  .stage { flex-direction: row; justify-content: center; align-items: flex-start; gap: 40px; padding: 32px 24px; }
+  .guide { max-width: 420px; padding: 8px 0 0; position: sticky; top: 24px; }
+  .phone { flex: none; width: 390px; border-radius: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+}
+.phone { position: relative; width: 100%; max-width: 390px; overflow: hidden; }
+.shot { display: block; width: 100%; height: auto; }
+
+/* ── 말풍선 ─────────────────────────────────────────── */
+/* 파스텔 배경과 핑크 폼 위에서 묻히지 않도록 어두운 와인색 알약에 글자를 항상 보이게 둔다.
+   테두리는 핑크→민트 빛이 돌고, 왼쪽 원 안의 점 세 개가 "지금 대화 중"처럼 튄다. */
+.launch {
+  position: absolute; right: 10px; bottom: calc(var(--form-top) + 12px);
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 3;
+}
+.orb {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px;
+  min-height: 68px; padding: 6px 22px 6px 6px;
+  border: 0; border-radius: 34px; background: #2a0f18; color: #fff;
+  font: inherit; text-align: left; cursor: pointer;
+  box-shadow: 0 14px 30px rgba(42, 15, 24, .45);
+}
+/* 도는 빛 테두리 */
+.orb::before {
+  content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: 37px; padding: 3px;
+  background: conic-gradient(from var(--spin, 0deg), #ff4f93, #ffd166, #3fe0c5, #ff4f93);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin 3.2s linear infinite;
+}
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --spin: 360deg; } }
+.orb-art {
+  position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #ff4f93, #ff8a5c);
+  box-shadow: inset 0 -4px 8px rgba(120, 10, 60, .25);
+}
+.ring {
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid #ff6fa6;
+  animation: ripple 2s ease-out infinite;
+}
+@keyframes ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.75); opacity: 0; } }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: hop 1.2s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); opacity: .75; } 30% { transform: translateY(-6px); opacity: 1; } }
+.orb-txt { display: grid; gap: 3px; }
+.orb-txt b { font-size: 20px; line-height: 1.15; letter-spacing: .06em; }
+.orb-txt small { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.2; color: #8ff0d2; font-weight: 700; }
+.orb-txt .dot { width: 8px; height: 8px; background: #3fe0c5; box-shadow: 0 0 0 3px rgba(63, 224, 197, .25); }
+.orb[disabled] { opacity: .6; cursor: progress; }
+.orb:focus-visible, .teaser:focus-visible, .cta:focus-visible, .chip:focus-visible, .x:focus-visible,
+.move summary:focus-visible, .move button:focus-visible {
+  outline: 3px solid var(--wine); outline-offset: 5px;
+}
+.count {
+  position: absolute; top: -4px; right: -4px;
+  min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box;
+  border-radius: 12px; border: 2px solid #2a0f18; background: #ffd166; color: #2a0f18;
+  font: 800 13px/20px system-ui, sans-serif; text-align: center;
+}
+.count:empty { display: none; }
+.teaser {
+  max-width: 230px; padding: 10px 14px;
+  border: 0; border-radius: 18px 18px 4px 18px;
+  background: #fff; color: var(--ink);
+  font: inherit; font-size: 14px; line-height: 1.45; text-align: left;
+  box-shadow: 0 10px 26px rgba(58, 31, 37, .22);
+  cursor: pointer;
+  animation: pop .32s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+.teaser[hidden] { display: none; }
+.teaser b { display: block; font-size: 12px; font-weight: 700; color: var(--pink); margin-bottom: 2px; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ── 환영 패널 ──────────────────────────────────────── */
+.panel {
+  position: absolute; left: 10px; right: 10px; bottom: calc(var(--form-top) + 10px); z-index: 4;
+  border-radius: 24px; background: #fff; overflow: hidden;
+  box-shadow: 0 22px 50px rgba(58, 31, 37, .34);
+  animation: rise .3s cubic-bezier(.2, .9, .3, 1.05) both;
+}
+.panel[hidden] { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.panel-head {
+  position: relative; padding: 18px 18px 16px; color: #fff; overflow: hidden;
+  background: linear-gradient(135deg, #ff4f93 0%, #ff7aa8 55%, #ffa7bf 100%);
+}
+.panel-head .art {
+  position: absolute; right: -14px; top: 18px; width: 132px; height: auto; opacity: .96;
+  transform: rotate(8deg); filter: drop-shadow(0 10px 16px rgba(150, 20, 80, .3));
+  pointer-events: none;
+}
+.x {
+  position: absolute; top: 10px; right: 10px; z-index: 1;
+  width: 36px; height: 36px; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(58, 31, 37, .28); color: #fff; cursor: pointer;
+}
+.status {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 4px 10px;
+  border-radius: 999px; background: rgba(58, 31, 37, .26); font-size: 12px; font-weight: 700;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #7df0b6; box-shadow: 0 0 0 3px rgba(125, 240, 182, .3); }
+.panel-head h2 { margin: 0; max-width: 220px; font-size: 21px; line-height: 1.25; letter-spacing: .02em; }
+.sub { margin: 4px 0 0; font: 12px/1.4 system-ui, sans-serif; opacity: .92; }
+
+.panel-body { padding: 16px 16px 14px; background: linear-gradient(#fff, var(--cream)); }
+.msg {
+  margin: 0 0 12px; padding: 12px 14px; max-width: 290px;
+  border-radius: 4px 18px 18px 18px; background: #fff; border: 1px solid var(--line);
+  font-size: 15px; line-height: 1.55;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.chip {
+  min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 20px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { border-color: var(--pink); background: #fff0f5; color: #c2185b; font-weight: 700; }
+.cta {
+  display: block; width: 100%; min-height: 52px; border: 0; border-radius: 16px;
+  background: var(--wine); color: #fff; font: inherit; font-size: 17px; font-weight: 700; letter-spacing: .04em;
+  box-shadow: 0 6px 0 rgba(58, 31, 37, .18); cursor: pointer;
+}
+.hint { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--muted); min-height: 1em; }
+.hint:empty { display: none; }
+
+.move { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; font-size: 13px; color: var(--muted); }
+.move summary { cursor: pointer; list-style: none; text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+.move summary::-webkit-details-marker { display: none; }
+.move-txt { margin: 10px 0 8px; line-height: 1.5; }
+.move-row { display: flex; gap: 8px; }
+.move-row input {
+  flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--ink); font: 12px/1 ui-monospace, Consolas, monospace;
+}
+.move-row button {
+  flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: var(--pink); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+
+/* Chatwoot 창 바깥(우리 쪽에서 바꿀 수 있는 부분): 모서리와 그림자. */
+.woot-widget-holder { border-radius: 24px !important; box-shadow: 0 22px 50px rgba(58, 31, 37, .34) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb::before, .ring, .dots i, .teaser, .panel { animation: none; }
+  .ring { display: none; }
+}
